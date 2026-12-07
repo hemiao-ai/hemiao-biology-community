@@ -1,0 +1,202 @@
+@import "tailwindcss";
+
+/*
+ * 设计语言：培养皿与苔藓。淡苔绿底 + 细胞纹理，墨绿线条；叶绿用于主操作，染色紫（亚甲基蓝/碘液）用于强调和标注，
+ * 琥珀用于星级。有机的大圆角：卡片 20px、控件 14px，按钮和选项为胶囊形，阴影柔和。
+ */
+:root, [data-theme="paper"] {
+  --bg: #eef3e6;
+  --bg-2: #e2ead6;
+  --panel: #fbfdf6;
+  --panel-solid: #ffffff;
+  --panel-border: rgba(28, 46, 36, 0.11);
+  --raised: rgba(28, 46, 36, 0.045);
+  --ink: #1c2e24;
+  --muted: #687068;
+  --accent: #2f7d32;
+  --accent-ink: #f5fbf3;
+  --accent-2: #6b4ea0;
+  --accent-3: #d49a17;
+  --good: #2f8a55;
+  --danger: #cc4130;
+  --canvas: #f7fbef;
+  --canvas-line: rgba(47, 125, 50, 0.09);
+  --rail: #1c2e24;
+  --rail-ink: #f3efe4;
+  --grid: rgba(31, 42, 51, 0.05);
+  --shadow: 0 1px 2px rgba(28, 46, 36, 0.05), 0 16px 32px -22px rgba(28, 46, 36, 0.35);
+  --font-ui: "PingFang SC", -apple-system, BlinkMacSystemFont, "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-num: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+[data-theme="night"] {
+  --bg: #0d1610;
+  --bg-2: #09110c;
+  --panel: #132019;
+  --panel-solid: #17271e;
+  --panel-border: rgba(222, 232, 214, 0.11);
+  --raised: rgba(222, 232, 214, 0.05);
+  --ink: #e6ecdf;
+  --muted: #909a90;
+  --accent: #5cb860;
+  --accent-ink: #06170a;
+  --accent-2: #a88be0;
+  --accent-3: #f0c24a;
+  --good: #52c487;
+  --danger: #ff7a66;
+  --canvas: #122019;
+  --canvas-line: rgba(92, 184, 96, 0.08);
+  --rail: #26362c;
+  --rail-ink: #e6ecdf;
+  --grid: rgba(230, 224, 208, 0.03);
+  --shadow: 0 18px 32px -24px rgba(0, 0, 0, 0.7);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-panel: var(--panel);
+  --color-panel-solid: var(--panel-solid);
+  --color-panel-border: var(--panel-border);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-2: var(--accent-2);
+  --color-accent-3: var(--accent-3);
+  --color-good: var(--good);
+  --color-danger: var(--danger);
+  --font-ui: var(--font-ui);
+  --font-num: var(--font-num);
+}
+
+@theme {
+  --breakpoint-wide: 87.5rem;
+}
+
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-ui);
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+/* 细胞纹理纸底 */
+.app-bg {
+  background-color: var(--bg);
+  background-image: url("/cells.svg");
+  background-size: 640px 640px;
+}
+
+@layer components {
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+  }
+  .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .h-display { font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 44px; padding: 0 18px; border-radius: 999px; font-size: 15px; font-weight: 700; white-space: nowrap;
+    background: var(--accent); color: var(--accent-ink);
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.14);
+    transition: transform .12s, filter .12s, opacity .12s, background .15s;
+  }
+  .btn:hover:not(:disabled) { filter: brightness(1.05); }
+  .btn:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+  .btn:disabled { opacity: .38; cursor: not-allowed; }
+  .btn-ink { background: var(--ink); color: var(--bg); }
+  .btn-secondary { background: var(--panel-solid); color: var(--ink); box-shadow: none; border: 1px solid var(--panel-border); }
+  .btn-secondary:hover:not(:disabled) { filter: none; border-color: color-mix(in oklab, var(--ink) 35%, transparent); }
+  .btn-sm { height: 34px; padding: 0 12px; font-size: 13px; }
+
+  .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 14px; background: var(--raised); border: 1px solid var(--panel-border); }
+  .seg > button { height: 28px; padding: 0 11px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all .15s; }
+  .seg > button:hover { color: var(--ink); }
+  .seg > button[aria-pressed="true"], .seg > button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+
+  .choice {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 64px; height: 38px; padding: 0 14px;
+    border-radius: 999px; border: 1px solid var(--panel-border); background: var(--panel-solid); font-weight: 600; font-size: 14px; color: var(--ink); transition: all .15s;
+  }
+  .choice:hover { border-color: color-mix(in oklab, var(--ink) 40%, transparent); }
+  .choice[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+  .label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .rule { border-top: 1px dashed var(--panel-border); }
+}
+
+:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+
+@keyframes flow { to { stroke-dashoffset: -24; } }
+.flow { stroke-dasharray: 4 8; animation: flow linear infinite; }
+@media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
+
+@keyframes drift { from { transform: translate(0, 0); } to { transform: translate(-24px, 10px); } }
+.drift { animation: drift 9s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .drift { animation: none; } }
+
+/* 学科形状映射（主题方案 docs/subject-themes.md）：把组件里写死的圆角接到本学科的圆角上 */
+.rounded-\[6px\] { border-radius: 14px; }
+.rounded-\[8px\] { border-radius: 14px; }
+.rounded-\[10px\] { border-radius: 14px; }
+.rounded-\[12px\] { border-radius: 20px; }
+.rounded-\[14px\] { border-radius: 20px; }
+.rounded-\[16px\] { border-radius: 24px; }
+.rounded-\[18px\] { border-radius: 24px; }
+.rounded-\[20px\] { border-radius: 24px; }
+/* 学科形状映射结束 */
+
+/* 生物特色元素：侧栏叶脉、细胞膜式菜单高亮、顶栏膜波纹、细胞分裂动画、细胞式完成标记 */
+.bio-aside { background-image: url("/veins.svg"); background-size: 232px auto; background-repeat: no-repeat; background-position: bottom left; }
+.bio-nav-active { background: var(--accent) !important; box-shadow: inset 0 0 0 2px color-mix(in oklab, #fff 30%, transparent), inset 0 -6px 10px -6px rgba(0, 0, 0, 0.25); }
+.bio-header { position: relative; border-bottom-color: transparent !important; }
+.bio-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 10px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='10' viewBox='0 0 48 10'%3E%3Cpath d='M0 5 Q12 0 24 5 T48 5' fill='none' stroke='%233f7a3a' stroke-opacity='.35' stroke-width='1.5'/%3E%3C/svg%3E") repeat-x; }
+.bio-divide-a { animation: bio-split-a 2.4s ease-in-out infinite; transform-origin: 40px 24px; }
+.bio-divide-b { animation: bio-split-b 2.4s ease-in-out infinite; transform-origin: 40px 24px; }
+@keyframes bio-split-a { 0%, 15% { transform: translateX(0) scale(1); } 60%, 85% { transform: translateX(-13px) scale(.72); } 100% { transform: translateX(0) scale(1); } }
+@keyframes bio-split-b { 0%, 15% { transform: translateX(0) scale(1); } 60%, 85% { transform: translateX(13px) scale(.72); } 100% { transform: translateX(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .bio-divide-a, .bio-divide-b { animation: none; } }
+.bio-cell-done { background: radial-gradient(circle at 60% 40%, var(--accent-2) 0 26%, transparent 28%), var(--accent) !important; border-radius: 50% 46% 52% 44% / 46% 52% 44% 50% !important; }
+
+/* 生物特色元素（加强）：顶栏横幅、淡叶绿侧栏、卡片膜色带、按钮膜涟漪、章节细胞徽章 */
+.bio-header { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22520%22%20height%3D%2276%22%20viewBox%3D%220%200%20520%2076%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%233f7a3a%22%20stroke-opacity%3D%22.28%22%20stroke-width%3D%221.6%22%3E%3Cpath%20d%3D%22M300%2090%20Q380%2010%20520%20-6%22/%3E%3Cpath%20d%3D%22M340%2070%20q20%20-26%2046%20-30%20M380%2052%20q20%20-24%2044%20-28%20M420%2036%20q18%20-20%2042%20-24%20M352%2062%20q-4%20-22%204%20-40%20M396%2044%20q-2%20-20%206%20-36%22/%3E%3C/g%3E%3Cg%20fill%3D%22%233f9a3a%22%20fill-opacity%3D%22.22%22%3E%3Cellipse%20cx%3D%22250%22%20cy%3D%2240%22%20rx%3D%2226%22%20ry%3D%2220%22/%3E%3Cellipse%20cx%3D%22470%22%20cy%3D%2256%22%20rx%3D%2218%22%20ry%3D%2213%22/%3E%3C/g%3E%3Cg%20fill%3D%22%236b4ea0%22%20fill-opacity%3D%22.28%22%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%2237%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%22473%22%20cy%3D%2254%22%20r%3D%225%22/%3E%3C/g%3E%3Cg%20fill%3D%22%233f9a3a%22%20fill-opacity%3D%22.35%22%3E%3Cellipse%20cx%3D%22236%22%20cy%3D%2248%22%20rx%3D%224%22%20ry%3D%222.4%22/%3E%3Cellipse%20cx%3D%22262%22%20cy%3D%2252%22%20rx%3D%224%22%20ry%3D%222.4%22/%3E%3Cellipse%20cx%3D%22462%22%20cy%3D%2262%22%20rx%3D%223%22%20ry%3D%222%22/%3E%3C/g%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%2230%22%20r%3D%226%22%20fill%3D%22none%22%20stroke%3D%22%233f7a3a%22%20stroke-opacity%3D%22.25%22/%3E%3Ccircle%20cx%3D%22196%22%20cy%3D%2258%22%20r%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%233f7a3a%22%20stroke-opacity%3D%22.25%22/%3E%3C/svg%3E") right center / auto 100% no-repeat, linear-gradient(90deg, transparent 40%, color-mix(in oklab, var(--accent) 9%, transparent)); }
+.bio-aside { background-color: color-mix(in oklab, var(--accent) 7%, var(--bg)) !important; }
+.panel { border-top: 3px solid color-mix(in oklab, var(--accent) 38%, transparent); }
+.btn:not(.btn-secondary):active:not(:disabled) { animation: bio-membrane .45s ease-out; }
+@keyframes bio-membrane { from { box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 55%, transparent); } to { box-shadow: 0 0 0 12px transparent; } }
+.bio-chapter-no { display: inline-grid; place-items: center; min-width: 46px; height: 34px; padding: 0 8px; border-radius: 52% 48% 50% 46% / 50% 46% 54% 48%;
+  position: relative; background: color-mix(in oklab, var(--accent) 16%, var(--panel-solid));
+  border: 1.5px solid var(--accent); color: var(--accent); font-size: 12px; font-weight: 800; }
+.bio-chapter-no::after { content: ""; position: absolute; top: -3px; right: -2px; width: 11px; height: 11px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 0 2px var(--bg); }
+
+/* 生物图标风格：Duotone 双色 + 细胞形底座（菜单、卡片标题、即将上线列表） */
+.bio-icon-cell { position: relative; display: inline-grid; place-items: center; width: 30px; height: 27px; flex-shrink: 0; color: var(--accent);
+  border-radius: 54% 46% 52% 48% / 50% 54% 46% 50%; background: color-mix(in oklab, var(--accent) 11%, var(--panel-solid)); border: 1.3px solid color-mix(in oklab, var(--accent) 38%, transparent); }
+.bio-icon-cell::after { content: ""; position: absolute; top: 2px; right: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent-2); opacity: .75; }
+.bio-icon-cell.is-on { background: #f4faec; border-color: #fff; color: var(--accent); box-shadow: 0 0 0 2px color-mix(in oklab, #fff 25%, transparent); }
+.bio-icon-cell.is-sm { width: 26px; height: 23px; }
+.bio-icon-cell.is-soon { color: var(--muted); background: transparent; border-style: dashed; }
+.bio-icon-cell.is-soon::after { display: none; }
+
+/* 显微镜视野（竞技场）：叶绿体随细胞质环流、气孔开合、伸缩泡收缩、纤毛摆动 */
+.scope-cyclosis { animation: scope-spin 16s linear infinite; transform-origin: 0 0; }
+.scope-cyclosis.rev { animation-direction: reverse; }
+@keyframes scope-spin { to { transform: rotate(360deg); } }
+.scope-pore { animation: scope-pore 7s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes scope-pore { 0%, 100% { transform: scaleX(.25); } 50% { transform: scaleX(1); } }
+.scope-pulse { animation: scope-pulse 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes scope-pulse { 0%, 60% { transform: scale(1); } 75% { transform: scale(.35); } 100% { transform: scale(1); } }
+.scope-cilia { animation: scope-cilia .6s linear infinite; }
+@keyframes scope-cilia { to { stroke-dashoffset: -12; } }
+.scope-stain { transition: fill 2.6s ease, stroke 2.6s ease, fill-opacity 2.6s ease; }
+@media (prefers-reduced-motion: reduce) { .scope-cyclosis, .scope-pore, .scope-pulse, .scope-cilia { animation: none; } }
+
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
